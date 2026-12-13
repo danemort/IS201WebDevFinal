@@ -1,0 +1,48 @@
+/* Dane Mortensen, IS 201 Section 001
+   Targeted overrides of the Start Bootstrap "Resume" theme.
+   This file is linked AFTER css/styles.css, so these rules win.
+   Bootstrap utility classes use !important, so overriding them needs it too. */
+
+/* Swap the theme's orange for BYU navy */
+:root {
+  --bs-primary: #002e5d;
+  --bs-primary-rgb: 0, 46, 93;
+  --bs-link-color: #0047ba;
+  --bs-link-hover-color: #002e5d;
+}
+
+.bg-primary {
+  background-color: #002e5d !important;
+}
+
+.text-primary {
+  color: #0047ba !important;
+}
+
+a {
+  color: #0047ba;
+}
+
+/* Social icon circle */
+.social-icons .social-icon {
+  background-color: #002e5d;
+}
+
+.social-icons .social-icon:hover {
+  background-color: #0047ba;
+}
+
+/* Bullets under each job */
+.resume-bullets {
+  padding-left: 1.1rem;
+  margin-bottom: 0;
+}
+
+.resume-bullets li {
+  margin-bottom: 0.35rem;
+}
+
+/* Sidebar profile photo: thinner border so it matches the navy */
+#sideNav .navbar-brand .img-profile {
+  border: 0.4rem solid rgba(255, 255, 255, 0.25);
+}

@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<!-- Dane Mortensen, IS 201 Section 001, WebDev Project: NBA Wordle web app (HTML, CSS and JavaScript on one page) -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NBA Wordle | Dane Mortensen</title>
+<style>
+    :root {
+        --bg: #0f1b2d;
+        --panel: #17263d;
+        --text: #e6ebf2;
+        --muted: #8292a8;
+        --green: #2e9e5b;
+        --yellow: #d9a520;
+        --gray: #3a4658;
+        --orange: #ff8a3d;
+        --red: #c8102e;
+    }
+    * { box-sizing: border-box; }
+    body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Trebuchet MS", Verdana, sans-serif;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-height: 100vh;
+    }
+    header {
+        width: 100%;
+        border-bottom: 3px solid var(--red);
+        background: linear-gradient(120deg, #1d428a, #0f1b2d);
+        padding: 12px 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+    header a { color: #7fb8ff; text-decoration: none; font-size: 14px; }
+    header a:hover { color: var(--orange); }
+    h1 {
+        margin: 0;
+        font-family: Impact, "Arial Narrow Bold", sans-serif;
+        font-weight: normal;
+        letter-spacing: 2px;
+        font-size: 32px;
+    }
+    h1 span { color: var(--orange); }
+    .modes { margin: 14px 0 4px; display: flex; gap: 8px; }
+    .modes button, .hint-btn {
+        background: var(--panel);
+        color: var(--text);
+        border: 1px solid #7fb8ff;
+        border-radius: 18px;
+        padding: 6px 14px;
+        cursor: pointer;
+        font-family: inherit;
+        font-size: 14px;
+    }
+    .modes button.active { background: var(--orange); border-color: var(--orange); color: var(--bg); font-weight: bold; }
+    .sub { color: var(--muted); font-size: 14px; margin: 4px 0 10px; text-align: center; }
+    #board { display: grid; grid-template-rows: repeat(6, 1fr); gap: 6px; margin: 8px 0 12px; }
+    .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .row.shake { animation: shake 0.4s; }
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        20%, 60% { transform: translateX(-8px); }
+        40%, 80% { transform: translateX(8px); }
+    }
+    .tile {
+        width: 58px; height: 58px;
+        border: 2px solid var(--gray);
+        border-radius: 6px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 30px; font-weight: bold; text-transform: uppercase;
+        transition: transform 0.15s;
+    }
+    .tile.filled { border-color: #6b7a90; transform: scale(1.06); }
+    .tile.flip { animation: flip 0.5s ease forwards; }
+    @keyframes flip {
+        0% { transform: rotateX(0); }
+        50% { transform: rotateX(90deg); }
+        100% { transform: rotateX(0); }
+    }
+    .tile.green { background: var(--green); border-color: var(--green); }
+    .tile.yellow { background: var(--yellow); border-color: var(--yellow); }
+    .tile.gray { background: var(--gray); border-color: var(--gray); }
+    .hint-area { min-height: 46px; text-align: center; max-width: 420px; padding: 0 10px; }
+    .hint-text { color: var(--orange); font-style: italic; margin: 6px 0; }
+    #keyboard { display: flex; flex-direction: column; gap: 7px; margin: 6px 0 16px; width: 100%; max-width: 500px; padding: 0 6px; }
+    .krow { display: flex; justify-content: center; gap: 5px; }
+    .key {
+        flex: 1; max-width: 44px; height: 54px;
+        background: #6b7a90; color: #fff;
+        border: none; border-radius: 5px;
+        font-weight: bold; font-size: 15px; cursor: pointer;
+        font-family: inherit;
+    }
+    .key.wide { max-width: 70px; font-size: 12px; }
+    .key.green { background: var(--green); }
+    .key.yellow { background: var(--yellow); }
+    .key.gray { background: var(--gray); color: #9aa6b8; }
+    #toast {
+        position: fixed; top: 80px; left: 50%; transform: translateX(-50%);
+        background: #fff; color: var(--bg); font-weight: bold;
+        padding: 10px 18px; border-radius: 6px; opacity: 0;
+        transition: opacity 0.2s; pointer-events: none; z-index: 10;
+    }
+    #toast.show { opacity: 1; }
+    /* end-of-game panel */
+    #overlay {
+        position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(5, 10, 20, 0.75);
+        display: none; align-items: center; justify-content: center; z-index: 20;
+    }
+    #overlay.show { display: flex; }
+    .panel {
+        background: var(--panel); border-top: 5px solid var(--orange);
+        border-radius: 10px; padding: 24px 28px; width: 92%; max-width: 380px; text-align: center;
+    }
+    .panel h2 { font-family: Impact, sans-serif; font-weight: normal; letter-spacing: 1px; margin: 0 0 6px; font-size: 30px; }
+    .answer { font-size: 22px; font-weight: bold; color: var(--orange); letter-spacing: 3px; }
+    .stats { display: flex; justify-content: space-around; margin: 16px 0; }
+    .stat b { display: block; font-size: 26px; }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .dist { text-align: left; margin: 8px 0 16px; }
+    .bar-row { display: flex; align-items: center; gap: 6px; margin: 3px 0; font-size: 13px; }
+    .bar { background: var(--gray); padding: 1px 8px; min-width: 22px; text-align: right; border-radius: 3px; }
+    .bar.now { background: var(--green); }
+    .panel button {
+        background: var(--red); color: #fff; border: none; border-radius: 6px;
+        padding: 10px 18px; font-weight: bold; cursor: pointer; margin: 4px; font-family: inherit;
+    }
+    .panel button.alt { background: #1d428a; }
+    @media (max-width: 420px) {
+        .tile { width: 50px; height: 50px; font-size: 26px; }
+        .key { height: 48px; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <a href="scratch.html">&larr; NBA Corner</a>
+    <h1>NBA <span>WORDLE</span></h1>
+    <a href="../index.html">Professional Site</a>
+</header>
+
+<div class="modes">
+    <button id="dailyBtn" class="active">Daily</button>
+    <button id="practiceBtn">Practice</button>
+</div>
+<p class="sub">Guess the five-letter NBA name in six tries.<br>Green = right spot, gold = wrong spot, gray = not in the name.</p>
+
+<div id="board"></div>
+
+<div class="hint-area">
+    <button class="hint-btn" id="hintBtn">Need a hint? (unlocks after guess 3)</button>
+    <p class="hint-text" id="hintText"></p>
+</div>
+
+<div id="keyboard"></div>
+<div id="toast"></div>
+
+<div id="overlay">
+    <div class="panel">
+        <h2 id="resultTitle">Swish!</h2>
+        <div>The answer was</div>
+        <div class="answer" id="resultAnswer"></div>
+        <div class="sub" id="resultClue"></div>
+        <div class="stats">
+            <div class="stat"><b id="sPlayed">0</b><span>Played</span></div>
+            <div class="stat"><b id="sWin">0</b><span>Win %</span></div>
+            <div class="stat"><b id="sStreak">0</b><span>Streak</span></div>
+            <div class="stat"><b id="sBest">0</b><span>Best</span></div>
+        </div>
+        <div class="dist" id="dist"></div>
+        <button id="shareBtn" class="alt">Copy result</button>
+        <button id="againBtn">Play practice round</button>
+    </div>
+</div>
+
+<script>
+// ---------- Word list: five-letter NBA names with a clue for each ----------
+const WORDS = [
+    { w: "CURRY", clue: "The all-time leader in made three-pointers." },
+    { w: "JAMES", clue: "Last name of the NBA's all-time leading scorer." },
+    { w: "DAVIS", clue: "Anthony ___, nicknamed 'The Brow.'" },
+    { w: "YOUNG", clue: "Trae ___, known for shooting from the logo." },
+    { w: "GREEN", clue: "Draymond ___, 4x champion and 2017 Defensive Player of the Year." },
+    { w: "MAXEY", clue: "Tyrese ___, lightning-quick guard drafted by the 76ers in 2020." },
+    { w: "FLAGG", clue: "Cooper ___, the No. 1 pick in the 2025 NBA Draft out of Duke." },
+    { w: "BROWN", clue: "Jaylen ___, 2024 Finals MVP." },
+    { w: "TATUM", clue: "Jayson ___, drafted 3rd overall by Boston in 2017." },
+    { w: "JOKIC", clue: "Nikola ___, multiple-time MVP center from Serbia." },
+    { w: "ALLEN", clue: "Ray ___, hit the famous corner three in Game 6 of the 2013 Finals." },
+    { w: "ONEAL", clue: "Shaquille ___ (no apostrophe), 3 straight Finals MVPs from 2000 to 2002." },
+    { w: "KAWHI", clue: "First name of 'The Klaw,' a 2x Finals MVP." },
+    { w: "SMART", clue: "Marcus ___, 2022 Defensive Player of the Year." },
+    { w: "MAGIC", clue: "Nickname of Earvin Johnson, 5x champion with the Lakers." },
+    { w: "WEMBY", clue: "Nickname of Victor Wembanyama, the 7-foot-4 Spurs phenom." }
+];
+
+const ROWS = 6, COLS = 5;
+let answer, clue, guesses, current, over, mode = "daily", hintUsed;
+
+// ---------- Saved stats (wrapped in try/catch in case storage is blocked) ----------
+function loadStats() {
+    try { return JSON.parse(localStorage.getItem("nbaWordleStats")) || null; } catch (e) { return null; }
+}
+let stats = loadStats() || { played: 0, wins: 0, streak: 0, best: 0, dist: [0, 0, 0, 0, 0, 0] };
+function saveStats() {
+    try { localStorage.setItem("nbaWordleStats", JSON.stringify(stats)); } catch (e) { /* ignore */ }
+}
+
+// ---------- Build the board and keyboard ----------
+const board = document.getElementById("board");
+for (let r = 0; r < ROWS; r++) {
+    const row = document.createElement("div");
+    row.className = "row";
+    for (let c = 0; c < COLS; c++) {
+        const t = document.createElement("div");
+        t.className = "tile";
+        row.appendChild(t);
+    }
+    board.appendChild(row);
+}
+
+const KEYS = ["QWERTYUIOP", "ASDFGHJKL", "+ZXCVBNM-"];
+const keyboard = document.getElementById("keyboard");
+KEYS.forEach(line => {
+    const kr = document.createElement("div");
+    kr.className = "krow";
+    for (const ch of line) {
+        const b = document.createElement("button");
+        b.className = "key";
+        if (ch === "+") { b.textContent = "ENTER"; b.classList.add("wide"); b.dataset.k = "ENTER"; }
+        else if (ch === "-") { b.textContent = "DEL"; b.classList.add("wide"); b.dataset.k = "BACK"; }
+        else { b.textContent = ch; b.dataset.k = ch; }
+        b.addEventListener("click", () => press(b.dataset.k));
+        kr.appendChild(b);
+    }
+    keyboard.appendChild(kr);
+});
+
+// ---------- Start a game ----------
+function dailyIndex() {
+    const start = new Date(2026, 0, 1);
+    const days = Math.floor((new Date() - start) / 86400000);
+    return ((days % WORDS.length) + WORDS.length) % WORDS.length;
+}
+
+function newGame(newMode) {
+    mode = newMode;
+    const pick = mode === "daily" ? WORDS[dailyIndex()] : WORDS[Math.floor(Math.random() * WORDS.length)];
+    answer = pick.w;
+    clue = pick.clue;
+    guesses = [];
+    current = "";
+    over = false;
+    hintUsed = false;
+    document.querySelectorAll(".tile").forEach(t => { t.textContent = ""; t.className = "tile"; });
+    document.querySelectorAll(".key").forEach(k => k.classList.remove("green", "yellow", "gray"));
+    document.getElementById("hintText").textContent = "";
+    document.getElementById("hintBtn").textContent = "Need a hint? (unlocks after guess 3)";
+    document.getElementById("dailyBtn").classList.toggle("active", mode === "daily");
+    document.getElementById("practiceBtn").classList.toggle("active", mode === "practice");
+    document.getElementById("overlay").classList.remove("show");
+}
+
+// ---------- Input ----------
+function press(k) {
+    if (over) return;
+    if (k === "ENTER") return submit();
+    if (k === "BACK") { current = current.slice(0, -1); return drawCurrent(); }
+    if (/^[A-Z]$/.test(k) && current.length < COLS) { current += k; drawCurrent(); }
+}
+
+document.addEventListener("keydown", e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.key === "Enter") press("ENTER");
+    else if (e.key === "Backspace") press("BACK");
+    else if (/^[a-zA-Z]$/.test(e.key)) press(e.key.toUpperCase());
+});
+
+function drawCurrent() {
+    const tiles = board.children[guesses.length].children;
+    for (let c = 0; c < COLS; c++) {
+        tiles[c].textContent = current[c] || "";
+        tiles[c].classList.toggle("filled", !!current[c]);
+    }
+}
+
+// ---------- Scoring a guess (handles repeated letters correctly) ----------
+function score(guess) {
+    const result = Array(COLS).fill("gray");
+    const left = {};
+    for (let i = 0; i < COLS; i++) {
+        if (guess[i] === answer[i]) result[i] = "green";
+        else left[answer[i]] = (left[answer[i]] || 0) + 1;
+    }
+    for (let i = 0; i < COLS; i++) {
+        if (result[i] !== "green" && left[guess[i]] > 0) {
+            result[i] = "yellow";
+            left[guess[i]]--;
+        }
+    }
+    return result;
+}
+
+function submit() {
+    const rowEl = board.children[guesses.length];
+    if (current.length < COLS) {
+        toast("Not enough letters");
+        rowEl.classList.add("shake");
+        setTimeout(() => rowEl.classList.remove("shake"), 400);
+        return;
+    }
+    const guess = current;
+    const result = score(guess);
+    guesses.push(guess);
+    current = "";
+
+    [...rowEl.children].forEach((t, i) => {
+        setTimeout(() => {
+            t.classList.add("flip", result[i]);
+            colorKey(guess[i], result[i]);
+        }, i * 250);
+    });
+
+    if (guesses.length >= 3 && !hintUsed) {
+        document.getElementById("hintBtn").textContent = "Show hint";
+    }
+
+    setTimeout(() => {
+        if (guess === answer) finish(true);
+        else if (guesses.length === ROWS) finish(false);
+    }, COLS * 250 + 300);
+}
+
+function colorKey(letter, color) {
+    const key = document.querySelector('.key[data-k="' + letter + '"]');
+    const rank = { gray: 1, yellow: 2, green: 3 };
+    const now = ["green", "yellow", "gray"].find(c => key.classList.contains(c));
+    if (!now || rank[color] > rank[now]) {
+        key.classList.remove("green", "yellow", "gray");
+        key.classList.add(color);
+    }
+}
+
+document.getElementById("hintBtn").addEventListener("click", () => {
+    if (over) return;
+    if (guesses.length < 3) { toast("Hints unlock after your 3rd guess"); return; }
+    hintUsed = true;
+    document.getElementById("hintText").textContent = "Hint: " + clue;
+});
+
+// ---------- End of game ----------
+const CHEERS = ["Buzzer beater!", "Swish!", "Splash!", "And one!", "Bucket!", "Nothing but net!"];
+
+function finish(won) {
+    over = true;
+    stats.played++;
+    if (won) {
+        stats.wins++;
+        stats.streak++;
+        stats.best = Math.max(stats.best, stats.streak);
+        stats.dist[guesses.length - 1]++;
+    } else {
+        stats.streak = 0;
+    }
+    saveStats();
+
+    document.getElementById("resultTitle").textContent = won ? CHEERS[guesses.length - 1] : "Airball!";
+    document.getElementById("resultAnswer").textContent = answer;
+    document.getElementById("resultClue").textContent = clue + (hintUsed ? " (hint used)" : "");
+    document.getElementById("sPlayed").textContent = stats.played;
+    document.getElementById("sWin").textContent = Math.round(100 * stats.wins / stats.played);
+    document.getElementById("sStreak").textContent = stats.streak;
+    document.getElementById("sBest").textContent = stats.best;
+
+    const max = Math.max(1, ...stats.dist);
+    document.getElementById("dist").innerHTML = stats.dist.map((n, i) =>
+        '<div class="bar-row">' + (i + 1) +
+        ' <div class="bar' + (won && i === guesses.length - 1 ? " now" : "") +
+        '" style="width:' + Math.max(8, 100 * n / max) + '%">' + n + '</div></div>'
+    ).join("");
+
+    setTimeout(() => document.getElementById("overlay").classList.add("show"), 400);
+}
+
+document.getElementById("shareBtn").addEventListener("click", () => {
+    const emoji = { green: "🟩", yellow: "🟨", gray: "⬛" };
+    const grid = guesses.map(g => score(g).map(c => emoji[c]).join("")).join("\n");
+    const won = guesses[guesses.length - 1] === answer;
+    const text = "NBA Wordle " + (won ? guesses.length : "X") + "/6" + (hintUsed ? " (hint)" : "") + "\n" + grid;
+    if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => toast("Copied to clipboard"), () => toast("Couldn't copy"));
+    } else {
+        toast("Copying isn't supported here");
+    }
+});
+
+document.getElementById("againBtn").addEventListener("click", () => newGame("practice"));
+document.getElementById("dailyBtn").addEventListener("click", () => newGame("daily"));
+document.getElementById("practiceBtn").addEventListener("click", () => newGame("practice"));
+document.getElementById("overlay").addEventListener("click", e => {
+    if (e.target.id === "overlay") e.target.classList.remove("show");
+});
+
+let toastTimer;
+function toast(msg) {
+    const t = document.getElementById("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 1400);
+}
+
+newGame("daily");
+</script>
+</body>
+</html>

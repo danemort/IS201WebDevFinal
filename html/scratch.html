@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<!-- Dane Mortensen, IS 201 Section 001, WebDev Project: from-scratch page, December 2026 -->
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Dane Mortensen's NBA page: favorite players, shot zones, highlights, and a live Tableau dashboard.">
+    <title>Dane's NBA Corner</title>
+    <link rel="stylesheet" href="../styles/scratch.css">
+</head>
+<body id="top">
+
+    <!-- Header block -->
+    <div class="header">
+        <h1>Dane's <span class="accent">NBA</span> Corner</h1>
+        <p class="tagline">Former varsity player, youth coach, and lifelong hoops fan.</p>
+        <div class="topnav">
+            <a href="../index.html">Professional Site</a>
+            <a href="wordle.html">Play NBA Wordle</a>
+            <a href="#tableau">Tableau Dashboard</a>
+        </div>
+    </div>
+
+    <div class="layout">
+
+        <!-- Sidebar block: on-page anchor links -->
+        <div class="sidebar">
+            <h3>On this page</h3>
+            <ul>
+                <li><a href="#why">Why I love the game</a></li>
+                <li><a href="#starting5">My all-time starting five</a></li>
+                <li><a href="#zones">Where shots come from</a></li>
+                <li><a href="#video">Highlights</a></li>
+                <li><a href="#tableau">Tableau dashboard</a></li>
+                <li><a href="#app">NBA Wordle</a></li>
+            </ul>
+        </div>
+
+        <!-- Main content block -->
+        <div class="main">
+
+            <div class="card" id="why">
+                <h2>Why I Love the Game</h2>
+                <img class="float-right" src="../images/basketball.png" alt="Illustration of a basketball" width="160">
+                <p>Basketball has been a big part of my life. I played varsity at Northwood High School in Irvine and spent four seasons coaching and training youth players. Teaching kids the fundamentals taught me as much as playing did: patience, clear communication, and how to break a big skill into small steps.</p>
+                <p>Now that I'm studying finance at BYU, I also love the numbers side of the NBA. Teams use data on every shot, lineup, and contract, which is exactly the kind of analysis I'm learning in IS 201.</p>
+            </div>
+
+            <div class="card" id="starting5">
+                <h2>My All-Time Starting Five</h2>
+                <ol>
+                    <li><span class="player">Stephen Curry</span>, point guard
+                        <ul>
+                            <li>4 NBA championships with the Warriors</li>
+                            <li>All-time leader in made three-pointers</li>
+                            <li>Back-to-back MVP (2015, 2016), the second one unanimous</li>
+                        </ul>
+                    </li>
+                    <li><span class="player">Michael Jordan</span>, shooting guard
+                        <ul>
+                            <li>6 championships and 6 Finals MVPs with the Bulls</li>
+                            <li>5 regular-season MVPs</li>
+                        </ul>
+                    </li>
+                    <li><span class="player">LeBron James</span>, small forward
+                        <ul>
+                            <li>NBA's all-time leading scorer</li>
+                            <li>4 championships with 3 different franchises</li>
+                        </ul>
+                    </li>
+                    <li><span class="player">Tim Duncan</span>, power forward
+                        <ul>
+                            <li>5 championships, all with the Spurs</li>
+                            <li>2 MVPs and 3 Finals MVPs</li>
+                        </ul>
+                    </li>
+                    <li><span class="player">Shaquille O'Neal</span>, center
+                        <ul>
+                            <li>4 championships</li>
+                            <li>3 straight Finals MVPs (2000 to 2002)</li>
+                        </ul>
+                    </li>
+                </ol>
+            </div>
+
+            <div class="card" id="zones">
+                <h2>Where the Shots Come From</h2>
+                <p>Modern offenses are built around the two most efficient shots: layups in the paint and three-pointers. The corner three is the shortest three on the floor (22 feet versus 23 feet 9 inches above the break), which is why coaches love it. Long two-pointers from mid-range are worth the same as a layup but go in far less often.</p>
+                <img class="center-img" src="../images/court.svg" alt="Diagram of an NBA half court showing the paint, mid-range, corner three, and above-the-break three zones">
+            </div>
+
+            <div class="card" id="video">
+                <h2>Highlights</h2>
+                <p>A quick reel from the NBA's official channel. This is what keeps me watching every night.</p>
+                <div class="video-wrap">
+                    <iframe src="https://www.youtube.com/embed/Iub9uQPYtH8" title="NBA's Top 10 Plays of the Night" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+                </div>
+            </div>
+
+            <div class="card" id="tableau">
+                <h2>Live Tableau Dashboard: 2024-25 NBA Season</h2>
+                <p>This dashboard is live and interactive. Hover over and click the charts to explore player stats from the 2024-25 season.</p>
+                <div class="tableau-wrap">
+                    <div class='tableauPlaceholder' id='viz1' style='position: relative'>
+                        <noscript><a href='#'><img alt='2024-25 NBA Season dashboard' src='https://public.tableau.com/static/images/20/2024-2025NBASeasonPlayerStatSummary/24-25NBASeason/1_rss.png' style='border: none' /></a></noscript>
+                        <object class='tableauViz' style='display:none;'>
+                            <param name='host_url' value='https%3A%2F%2Fpublic.tableau.com%2F' />
+                            <param name='embed_code_version' value='3' />
+                            <param name='site_root' value='' />
+                            <param name='name' value='2024-2025NBASeasonPlayerStatSummary/24-25NBASeason' />
+                            <param name='tabs' value='no' />
+                            <param name='toolbar' value='yes' />
+                            <param name='animate_transition' value='yes' />
+                            <param name='display_static_image' value='yes' />
+                            <param name='display_spinner' value='yes' />
+                            <param name='display_overlay' value='yes' />
+                            <param name='display_count' value='yes' />
+                            <param name='language' value='en-US' />
+                        </object>
+                    </div>
+                    <script>
+                        var divElement = document.getElementById('viz1');
+                        var vizElement = divElement.getElementsByTagName('object')[0];
+                        vizElement.style.width = '100%';
+                        vizElement.style.height = '800px';
+                        var scriptElement = document.createElement('script');
+                        scriptElement.src = 'https://public.tableau.com/javascripts/api/viz_v1.js';
+                        vizElement.parentNode.insertBefore(scriptElement, vizElement);
+                    </script>
+                </div>
+            </div>
+
+            <div class="card" id="app">
+                <h2>Play NBA Wordle</h2>
+                <p>I built a basketball version of Wordle: guess the five-letter NBA name in six tries, with a hint if you get stuck.</p>
+                <a class="button" href="wordle.html">Play NBA Wordle</a>
+            </div>
+
+            <p class="back-top"><a href="#top">Back to top</a></p>
+        </div>
+    </div>
+
+    <!-- Footer block -->
+    <div class="footer">
+        &copy; 2026 Dane Mortensen · IS 201 · <a href="../index.html">Professional Site</a> · <a href="wordle.html">NBA Wordle</a>
+    </div>
+
+</body>
+</html>
